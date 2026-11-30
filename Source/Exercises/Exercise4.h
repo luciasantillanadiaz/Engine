@@ -2,6 +2,7 @@
 
 #include "Module.h"
 #include "DebugDrawPass.h"
+#include "ModuleSamplers.h"
 
 class Exercise4 : public Module {
 public:

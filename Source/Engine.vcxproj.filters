@@ -25,6 +25,7 @@
     <ClCompile Include="ModuleResources.cpp" />
     <ClCompile Include="Exercises\Exercise3.cpp" />
     <ClCompile Include="Exercises\Exercise4.cpp" />
+    <ClCompile Include="ModuleSamplers.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -56,6 +57,7 @@
     <ClInclude Include="ModuleResources.h" />
     <ClInclude Include="Exercises\Exercise3.h" />
     <ClInclude Include="Exercises\Exercise4.h" />
+    <ClInclude Include="ModuleSamplers.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />
@@ -73,5 +75,7 @@
     <FxCompile Include="Shaders\Exercise2PS.hlsl" />
     <FxCompile Include="Shaders\Exercise3VS.hlsl" />
     <FxCompile Include="Shaders\Exercise3PS.hlsl" />
+    <FxCompile Include="Shaders\Exercise4VS.hlsl" />
+    <FxCompile Include="Shaders\Exercise4PS.hlsl" />
   </ItemGroup>
 </Project>

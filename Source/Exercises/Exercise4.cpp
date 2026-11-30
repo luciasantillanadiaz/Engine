@@ -108,11 +108,18 @@ bool Exercise4::createVertexBuffer() {
 }
 
 bool Exercise4::createRootSignatureConstant() {
-	CD3DX12_ROOT_PARAMETER rootParameters;
-	rootParameters.InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0);
+	CD3DX12_ROOT_PARAMETER rootParameters[3] = {};
+	CD3DX12_DESCRIPTOR_RANGE srvRange, sampRange;
+
+	srvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0);
+	sampRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SAMPLER, ModuleSamplers::COUNT, 0);
+
+	rootParameters[0].InitAsConstants(sizeof(Matrix) / sizeof(UINT32), 0);
+	rootParameters[1].InitAsDescriptorTable(1, &srvRange, D3D12_SHADER_VISIBILITY_PIXEL);
+	rootParameters[2].InitAsDescriptorTable(1, &sampRange, D3D12_SHADER_VISIBILITY_PIXEL);
 
 	CD3DX12_ROOT_SIGNATURE_DESC rootSignatureDesc;
-	rootSignatureDesc.Init(1, &rootParameters, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
+	rootSignatureDesc.Init(3, rootParameters, 0, nullptr, D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT);
 
 	ModuleD3D12* d3d12 = app->getD3D12();
 	ComPtr<ID3DBlob> blob;
@@ -128,7 +135,10 @@ bool Exercise4::createRootSignatureConstant() {
 }
 
 bool Exercise4::createPSO() {
-	D3D12_INPUT_ELEMENT_DESC inputLayout[] = { { "MY_POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 } };
+	D3D12_INPUT_ELEMENT_DESC inputLayout[] = { 
+		{ "POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 },
+		{ "TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, D3D12_APPEND_ALIGNED_ELEMENT, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA , 0 }
+	};
 
 	D3D12_GRAPHICS_PIPELINE_STATE_DESC psoDesc = {};
 	psoDesc.InputLayout = { inputLayout, sizeof(inputLayout) / sizeof(D3D12_INPUT_ELEMENT_DESC) };
@@ -142,8 +152,8 @@ bool Exercise4::createPSO() {
 	psoDesc.RasterizerState = CD3DX12_RASTERIZER_DESC(D3D12_DEFAULT);
 	psoDesc.BlendState = CD3DX12_BLEND_DESC(D3D12_DEFAULT);
 
-	auto dataVS = DX::ReadData(L"Exercise3VS.cso");
-	auto dataPS = DX::ReadData(L"Exercise3PS.cso");
+	auto dataVS = DX::ReadData(L"Exercise4VS.cso");
+	auto dataPS = DX::ReadData(L"Exercise4PS.cso");
 	psoDesc.VS = { dataVS.data(), dataVS.size() };
 	psoDesc.PS = { dataPS.data(), dataPS.size() };
 
