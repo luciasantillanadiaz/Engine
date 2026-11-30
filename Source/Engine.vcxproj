@@ -173,6 +173,7 @@
     <ClInclude Include="Exercises\Exercise1.h" />
     <ClInclude Include="Exercises\Exercise2.h" />
     <ClInclude Include="Exercises\Exercise3.h" />
+    <ClInclude Include="Exercises\Exercise4.h" />
     <ClInclude Include="ModuleD3D12.h" />
     <ClInclude Include="DebugDrawPass.h" />
     <ClInclude Include="debug_draw.hpp" />
@@ -257,6 +258,7 @@
     <ClCompile Include="Exercises\Exercise1.cpp" />
     <ClCompile Include="Exercises\Exercise2.cpp" />
     <ClCompile Include="Exercises\Exercise3.cpp" />
+    <ClCompile Include="Exercises\Exercise4.cpp" />
     <ClCompile Include="ModuleD3D12.cpp" />
     <ClCompile Include="DebugDrawPass.cpp">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">NotUsing</PrecompiledHeader>
