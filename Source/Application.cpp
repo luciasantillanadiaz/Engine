@@ -6,6 +6,9 @@
 #include "ModuleResources.h"
 #include "Exercises/Exercise3.h"
 #include "Exercises/Exercise4.h"
+#include "ModuleSamplers.h"
+#include "ModuleD3D12.h"
+#include "ModuleShaderDescriptors.h"
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
@@ -17,6 +20,8 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(new Exercise2());
     modules.push_back(new Exercise3());
     modules.push_back(new Exercise4());
+    modules.push_back(samplers = new ModuleSamplers());
+    modules.push_back(shaderDescriptors = new ModuleShaderDescriptors());
 }
 
 Application::~Application()

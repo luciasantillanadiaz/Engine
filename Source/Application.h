@@ -1,14 +1,16 @@
 #pragma once
 
 #include "Globals.h"
-#include "ModuleD3D12.h"
 
 #include <array>
 #include <vector>
 #include <chrono>
 
 class Module;
+class ModuleD3D12;
 class ModuleResources;
+class ModuleSamplers;
+class ModuleShaderDescriptors;
 
 class Application
 {
@@ -24,6 +26,8 @@ public:
     /* GET Modules */
     ModuleD3D12*                getD3D12() { return d3d12; }
     ModuleResources*            getResources() { return resources; }
+    ModuleSamplers*             getSamplers() { return samplers; }
+    ModuleShaderDescriptors*    getShaderDescriptors() { return shaderDescriptors; }
 
     
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }
@@ -42,6 +46,8 @@ private:
     /* Modules pointers */
     ModuleD3D12* d3d12 = nullptr;
     ModuleResources* resources = nullptr;
+    ModuleSamplers* samplers = nullptr;
+    ModuleShaderDescriptors* shaderDescriptors = nullptr;
 
     uint64_t  lastMilis = 0;
     TickList  tickList;
