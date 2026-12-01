@@ -1,5 +1,6 @@
 #include "Globals.h"
 #include "Application.h"
+#include "ModuleD3D12.h"
 #include "Exercise2.h"
 #include "ModuleResources.h"
 #include <ReadData.h>
