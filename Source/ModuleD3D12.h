@@ -65,6 +65,9 @@ public:
 
 	UINT								signalDrawQueue();
 
+	unsigned                            getCurrentFrame() const { return frameIndex; }
+	unsigned                            getLastCompletedFrame() const { return lastCompletedFrame; }
+
 	unsigned                            getWindowWidth() const { return windowWidth; }
 	unsigned                            getWindowHeight() const { return windowHeight; }
 
