@@ -100,11 +100,16 @@ bool Exercise4::createVertexBuffer() {
 
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices), "Exercise4");
 
+	if (vertexBuffer)
+	{
 	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
 	vertexBufferView.StrideInBytes = sizeof(Vertex);
 	vertexBufferView.SizeInBytes = sizeof(vertices);
 
 	return true;
+}
+
+	return false;
 }
 
 bool Exercise4::createRootSignatureConstant() {

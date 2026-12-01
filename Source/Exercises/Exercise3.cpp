@@ -95,11 +95,16 @@ bool Exercise3::createVertexBuffer() {
 
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices), "Exercise3");
 
-	vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
-	vertexBufferView.StrideInBytes = sizeof(Vertex);
-	vertexBufferView.SizeInBytes = sizeof(vertices);
+	if (vertexBuffer)
+	{
+		vertexBufferView.BufferLocation = vertexBuffer->GetGPUVirtualAddress();
+		vertexBufferView.StrideInBytes = sizeof(Vertex);
+		vertexBufferView.SizeInBytes = sizeof(vertices);
 
-	return true;
+		return true;
+	}
+
+	return false;
 }
 
 bool Exercise3::createRootSignatureConstant() {
