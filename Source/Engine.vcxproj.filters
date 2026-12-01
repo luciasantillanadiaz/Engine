@@ -26,6 +26,8 @@
     <ClCompile Include="Exercises\Exercise3.cpp" />
     <ClCompile Include="Exercises\Exercise4.cpp" />
     <ClCompile Include="ModuleSamplers.cpp" />
+    <ClCompile Include="ModuleShaderDescriptors.cpp" />
+    <ClCompile Include="ShaderTableDesc.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="3rdParty\imgui-1.89.8\backends\imgui_impl_win32.h" />
@@ -58,6 +60,10 @@
     <ClInclude Include="Exercises\Exercise3.h" />
     <ClInclude Include="Exercises\Exercise4.h" />
     <ClInclude Include="ModuleSamplers.h" />
+    <ClInclude Include="ModuleShaderDescriptors.h" />
+    <ClInclude Include="ShaderTableDesc.h" />
+    <ClInclude Include="DeferredFreeHandleManager.h" />
+    <ClInclude Include="HandleManager.h" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="Engine.rc" />

@@ -4,12 +4,27 @@
 #include "Exercise2.h"
 #include <Application.h>
 #include "ModuleResources.h"
+#include "ModuleShaderDescriptors.h"
 #include <ReadData.h>
 
 bool Exercise4::init() {
 	bool ok = createVertexBuffer();
 	ok = ok && createRootSignatureConstant();
 	ok = ok && createPSO();
+
+	if (ok)
+	{
+		ModuleResources* resources = app->getResources();
+		ModuleShaderDescriptors* descriptors = app->getShaderDescriptors();
+
+		textureDog = resources->createTextureFromFile(std::wstring(L"Assets/Textures/dog.dds"));
+
+		if ((ok = textureDog) == true)
+		{
+			dogDescriptor = app->getShaderDescriptors()->allocTable();
+			dogDescriptor.createTextureSRV(textureDog.Get());
+		}
+	}
 
 	if (ok) {
 		ModuleD3D12* d3d12 = app->getD3D12();

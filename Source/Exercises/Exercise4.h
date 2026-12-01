@@ -3,6 +3,7 @@
 #include "Module.h"
 #include "DebugDrawPass.h"
 #include "ModuleSamplers.h"
+#include "ShaderTableDesc.h"
 
 class Exercise4 : public Module {
 public:
@@ -14,6 +15,9 @@ private:
 	D3D12_VERTEX_BUFFER_VIEW		vertexBufferView;
 	ComPtr<ID3D12RootSignature>		rootSignature;
 	ComPtr<ID3D12PipelineState>		pso;
+
+	ComPtr<ID3D12Resource>          textureDog;
+	ShaderTableDesc                 dogDescriptor;
 
 	std::unique_ptr<DebugDrawPass>  debugDrawPass;
 
