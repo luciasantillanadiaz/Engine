@@ -14,6 +14,7 @@
 
 #include "Keyboard.h"
 #include "Mouse.h"
+#include "ModuleD3D12.h"
 
 #include "backends/imgui_impl_win32.h"
 
@@ -237,7 +238,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         else {
             app->setPaused(false);
-            // TODO: module d3d12 resize de los buffers -> resize buffers (swapChain) -> reset backbuffer y recrearlos 
+            if (!app->getD3D12()->resizeBuffers())
+            {
+                MessageBox(hWnd, L"Could not resize the graphic buffers. The app will close.", L"Graphic error", MB_OK | MB_ICONERROR);
+                DestroyWindow(hWnd);
+            }
         }
         break;
     case WM_SYSKEYDOWN:

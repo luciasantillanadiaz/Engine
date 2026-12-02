@@ -99,6 +99,32 @@ void ModuleD3D12::flush() {
 	WaitForSingleObject(drawEvent, INFINITE);
 }
 
+bool ModuleD3D12::resizeBuffers()
+{
+	unsigned width = 0;
+	unsigned height = 0;
+	getWindowSize(width, height);
+
+	if (width == 0 || height == 0 || (width == windowWidth && height == windowHeight))
+		return true;
+
+	flush();
+
+	for (ComPtr<ID3D12Resource>& backBuffer : backBuffers)
+		backBuffer.Reset();
+	depthStencilBuffer.Reset();
+
+	if (FAILED(swapChain->ResizeBuffers(FRAMES_IN_FLIGHT, width, height, DXGI_FORMAT_R8G8B8A8_UNORM, 0)))
+		return false;
+
+	windowWidth = width;
+	windowHeight = height;
+	std::fill(std::begin(drawFenceValues), std::end(drawFenceValues), 0);
+	currentBackBufferIdx = swapChain->GetCurrentBackBufferIndex();
+
+	return createRenderTargetView() && createDepthStencil();
+}
+
 /* DEBUG LAYER */
 void ModuleD3D12::enableDebugLayer() {
 	ComPtr<ID3D12Debug> debugInterface;
@@ -177,13 +203,16 @@ bool ModuleD3D12::createSwapChain() {
 
 /* RTV */
 bool ModuleD3D12::createRenderTargetView() {
-	D3D12_DESCRIPTOR_HEAP_DESC descriptorDesc = {};
-	descriptorDesc.NumDescriptors = FRAMES_IN_FLIGHT;
-	descriptorDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-	descriptorDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-	
-	bool ok = SUCCEEDED(device->CreateDescriptorHeap(&descriptorDesc, IID_PPV_ARGS(&rtDescriptorHeap)));
-	
+	bool ok = true;
+	if (!rtDescriptorHeap)
+	{
+		D3D12_DESCRIPTOR_HEAP_DESC descriptorDesc = {};
+		descriptorDesc.NumDescriptors = FRAMES_IN_FLIGHT;
+		descriptorDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+		descriptorDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+		ok = SUCCEEDED(device->CreateDescriptorHeap(&descriptorDesc, IID_PPV_ARGS(&rtDescriptorHeap)));
+	}
+
 	if (ok) {
 		UINT rtvDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 		D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle(rtDescriptorHeap->GetCPUDescriptorHandleForHeapStart());
@@ -270,13 +299,16 @@ bool ModuleD3D12::createDepthStencil() {
 	{
 		depthStencilBuffer->SetName(L"Depth/Stencil Texture");
 
-		D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
-		dsvHeapDesc.NumDescriptors = 1;
-		dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-		dsvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
-		ok = SUCCEEDED(device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsDescriptorHeap)));
+		if (!dsDescriptorHeap)
+		{
+			D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc = {};
+			dsvHeapDesc.NumDescriptors = 1;
+			dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+			dsvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+			ok = SUCCEEDED(device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsDescriptorHeap)));
 
-		if (ok) dsDescriptorHeap->SetName(L"Depth/Stencil Resource Heap");
+			if (ok) dsDescriptorHeap->SetName(L"Depth/Stencil Resource Heap");
+		}
 	}
 
 	if (ok)

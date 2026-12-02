@@ -51,6 +51,7 @@ public:
 	void                                postRender() override;
 
 	void								flush();
+	bool								resizeBuffers();
 
 	HWND								getHwnd() { return hWnd; }
 	ID3D12Device5*						getDevice() { return device.Get(); }

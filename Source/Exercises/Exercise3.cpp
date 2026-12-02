@@ -32,6 +32,7 @@ void Exercise3::render() {
 
 	unsigned width = d3d12->getWindowWidth();
 	unsigned height = d3d12->getWindowHeight();
+	createMatrix();
 
 	mvp = (model * view * proj).Transpose();
 
