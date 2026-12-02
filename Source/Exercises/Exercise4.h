@@ -19,6 +19,9 @@ private:
 	ComPtr<ID3D12Resource>          textureDog;
 	ShaderTableDesc                 dogDescriptor;
 
+	bool                            showAxis = true;
+	bool                            showGrid = true;
+
 	std::unique_ptr<DebugDrawPass>  debugDrawPass;
 
 	Matrix mvp;
@@ -28,6 +31,6 @@ private:
 
 	bool createVertexBuffer();
 	bool createPSO();
-	bool createRootSignatureConstant();
+	bool createRootSignature();
 	void createMatrix();
 };

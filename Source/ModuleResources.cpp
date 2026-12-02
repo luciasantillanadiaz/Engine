@@ -76,29 +76,18 @@ ComPtr<ID3D12Resource> ModuleResources::createDefaultBuffer(const void* data, si
     ComPtr<ID3D12Resource> vertexBuffer = createDefaultBuffer(size, D3D12_RESOURCE_FLAG_NONE, name);
     ComPtr<ID3D12Resource> stagingBuffer = createUploadBuffer(size, nullptr);
 
-    // Fill staging buffer
     BYTE* pData = nullptr;
     CD3DX12_RANGE readRange(0, 0);
     stagingBuffer->Map(0, &readRange, reinterpret_cast<void**>(&pData));
     memcpy(pData, data, size);
     stagingBuffer->Unmap(0, nullptr);
 
-    // Copy data
     ModuleD3D12* d3d12 = app->getD3D12();
     commandList->CopyResource(vertexBuffer.Get(), stagingBuffer.Get());
-
-    /*
-    * Se prefiere el uso de CopyBufferRegion porque es menos restrictivo entre otras cosas,
-    * pero en este caso los dos miden lo mismo y el resultado es el mismo.
-    * commandList->CopyBufferRegion(buffer.Get(), 0, upload.Get(), 0, size);
-    */
-
-    // Execute commandList
     commandList->Close();
     ID3D12CommandList* commandLists[] = { commandList.Get() };
     d3d12->getDrawCommandQueue()->ExecuteCommandLists(1, commandLists);
 
-    // Clean command list
     d3d12->flush();
 
     commandAllocator->Reset();

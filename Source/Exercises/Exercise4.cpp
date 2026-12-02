@@ -9,7 +9,7 @@
 
 bool Exercise4::init() {
 	bool ok = createVertexBuffer();
-	ok = ok && createRootSignatureConstant();
+	ok = ok && createRootSignature();
 	ok = ok && createPSO();
 
 	if (ok)
@@ -17,7 +17,7 @@ bool Exercise4::init() {
 		ModuleResources* resources = app->getResources();
 		ModuleShaderDescriptors* descriptors = app->getShaderDescriptors();
 
-		textureDog = resources->createTextureFromFile(std::wstring(L"Assets/Textures/dog.dds"));
+		textureDog = resources->createTextureFromFile(std::wstring(L"Game/Assets/Textures/dog.dds"));
 
 		if ((ok = textureDog) == true)
 		{
@@ -32,10 +32,13 @@ bool Exercise4::init() {
 	}
 
 	createMatrix();
-	return true;
+	return ok;
 }
 
 void Exercise4::render() {
+	ModuleShaderDescriptors* descriptors = app->getShaderDescriptors();
+	ModuleSamplers* samplers = app->getSamplers();
+
 	ModuleD3D12* d3d12 = app->getD3D12();
 	ID3D12GraphicsCommandList* commandList = d3d12->getCommandList();
 	ID3D12CommandQueue* commandQueue = d3d12->getDrawCommandQueue();
@@ -74,26 +77,36 @@ void Exercise4::render() {
 	commandList->SetGraphicsRootSignature(rootSignature.Get());
 	commandList->RSSetViewports(1, &viewport);
 	commandList->RSSetScissorRects(1, &scissor);
-	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);   // set the primitive topology
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);                   // set the vertex buffer (using the vertex buffer view)
+	commandList->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+	commandList->IASetVertexBuffers(0, 1, &vertexBufferView);
 
-	commandList->SetGraphicsRoot32BitConstants(0, sizeof(XMMATRIX) / sizeof(UINT32), &mvp, 0);
+	ID3D12DescriptorHeap* descriptorHeaps[] = { descriptors->getHeap(), samplers->getHeap() };
+	commandList->SetDescriptorHeaps(2, descriptorHeaps);
 
-	commandList->DrawInstanced(3, 1, 0, 0);                                     // finally draw 3 vertices (draw the triangle)
+	commandList->SetGraphicsRoot32BitConstants(0, sizeof(Matrix) / sizeof(UINT32), &mvp, 0);
+	commandList->SetGraphicsRootDescriptorTable(1, dogDescriptor.getGPUHandle());
+	commandList->SetGraphicsRootDescriptorTable(2, samplers->getGPUHandle(ModuleSamplers::SamplerType(int(ModuleSamplers::LINEAR_WRAP))));
 
-	dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
-	dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
+	commandList->DrawInstanced(6, 1, 0, 0);
+
+	if (showGrid) dd::xzSquareGrid(-10.0f, 10.0f, 0.0f, 1.0f, dd::colors::LightGray);
+	if (showAxis) dd::axisTriad(ddConvert(Matrix::Identity), 0.1f, 1.0f);
 
 	debugDrawPass->record(commandList, width, height, view, proj);
 
 	barrier = CD3DX12_RESOURCE_BARRIER::Transition(d3d12->getBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 	commandList->ResourceBarrier(1, &barrier);
 
-	if (SUCCEEDED(commandList->Close()))
+	HRESULT hr = commandList->Close();
+	assert(SUCCEEDED(hr));
+
+	/*if (SUCCEEDED(commandList->Close()))
 	{
 		ID3D12CommandList* commandLists[] = { commandList };
 		d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
-	}
+	}*/
+	ID3D12CommandList* commandLists[] = { commandList };
+	d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
 }
 
 bool Exercise4::createVertexBuffer() {
@@ -127,7 +140,7 @@ bool Exercise4::createVertexBuffer() {
 	return false;
 }
 
-bool Exercise4::createRootSignatureConstant() {
+bool Exercise4::createRootSignature() {
 	CD3DX12_ROOT_PARAMETER rootParameters[3] = {};
 	CD3DX12_DESCRIPTOR_RANGE srvRange, sampRange;
 
