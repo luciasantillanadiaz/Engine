@@ -21,6 +21,7 @@ private:
 
 	bool                            showAxis = true;
 	bool                            showGrid = true;
+	int                             samplerOption = 0;
 
 	std::unique_ptr<DebugDrawPass>  debugDrawPass;
 

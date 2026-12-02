@@ -85,21 +85,18 @@ void ImGuiPass::startFrame()
 
     ImGui::NewFrame();
 
-    ImGui::BeginMainMenuBar();
-    if (ImGui::BeginMenu("File")) {
-        if (ImGui::MenuItem("Open GitHub")) {
-            //SellExecute(m_handleWindow)
+    if (ImGui::BeginMainMenuBar()) {
+        if (ImGui::BeginMenu("File")) {
+            if (ImGui::MenuItem("Open GitHub")) {
+                //SellExecute(m_handleWindow)
+            }
+
+            ImGui::MenuItem("New Scene");
+            ImGui::EndMenu();
         }
 
-        if (ImGui::MenuItem("New Scene")) {
-
-        }
+        ImGui::EndMainMenuBar();
     }
-
-    ImGui::EndMainMenuBar();
-
-    // imgui commands
-    ImGui::ShowDemoWindow();
 
     /*static bool open = true;
     ImGui::Text("Hello, world %d, 123");

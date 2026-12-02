@@ -5,6 +5,7 @@
 #include <Application.h>
 #include "ModuleResources.h"
 #include "ModuleShaderDescriptors.h"
+#include <ImGuiPass.h>
 #include <ReadData.h>
 
 bool Exercise4::init() {
@@ -36,6 +37,18 @@ bool Exercise4::init() {
 }
 
 void Exercise4::render() {
+	static const char* samplerOptions = "Wrap with Bilinear\0Clamp with Bilinear\0Wrap with Point\0Clamp with Point\0";
+
+	ImGui::SetNextWindowSize(ImVec2(300, 200), ImGuiCond_FirstUseEver);
+	if (ImGui::Begin("Texture Viewer Options"))
+	{
+		ImGui::Text("FPS: %.1f", ImGui::GetIO().Framerate);
+		ImGui::Checkbox("Show grid", &showGrid);
+		ImGui::Checkbox("Show axis", &showAxis);
+		ImGui::Combo("Sampler", &samplerOption, samplerOptions);
+	}
+	ImGui::End();
+
 	ModuleShaderDescriptors* descriptors = app->getShaderDescriptors();
 	ModuleSamplers* samplers = app->getSamplers();
 
@@ -95,19 +108,17 @@ void Exercise4::render() {
 
 	debugDrawPass->record(commandList, width, height, view, proj);
 
+	commandList->OMSetRenderTargets(1, &rtv, false, nullptr);
+	d3d12->getImGuiPass()->record(commandList);
+
 	barrier = CD3DX12_RESOURCE_BARRIER::Transition(d3d12->getBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
 	commandList->ResourceBarrier(1, &barrier);
 
-	HRESULT hr = commandList->Close();
-	assert(SUCCEEDED(hr));
-
-	/*if (SUCCEEDED(commandList->Close()))
+	if (SUCCEEDED(commandList->Close()))
 	{
 		ID3D12CommandList* commandLists[] = { commandList };
 		d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
-	}*/
-	ID3D12CommandList* commandLists[] = { commandList };
-	d3d12->getDrawCommandQueue()->ExecuteCommandLists(UINT(std::size(commandLists)), commandLists);
+	}
 }
 
 bool Exercise4::createVertexBuffer() {

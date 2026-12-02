@@ -6,7 +6,6 @@
 
 #include <d3d12.h>
 #include "d3dx12.h"
-#include <ImGuiPass.h>
 
 void Exercise1::render() {
     ModuleD3D12* d3d12 = app->getD3D12();
@@ -21,10 +20,6 @@ void Exercise1::render() {
 
     float clearColor[] = { 1.0f, 0.0f, 0.0f, 1.0f };
     commandList->ClearRenderTargetView(rtv, clearColor, 0, nullptr);
-
-    /* IMGUI */
-    commandList->OMSetRenderTargets(1, &rtv, false, nullptr);
-    d3d12->getImGuiPass()->record(commandList);
 
     barrier = CD3DX12_RESOURCE_BARRIER::Transition(d3d12->getBackBuffer(), D3D12_RESOURCE_STATE_RENDER_TARGET, D3D12_RESOURCE_STATE_PRESENT);
     commandList->ResourceBarrier(1, &barrier);
