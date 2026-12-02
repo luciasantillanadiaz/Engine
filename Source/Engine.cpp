@@ -41,6 +41,8 @@ int APIENTRY wWinMain(_In_ HINSTANCE hInstance,
                      _In_ LPWSTR    lpCmdLine,
                      _In_ int       nCmdShow)
 {
+    ImGui_ImplWin32_EnableDpiAwareness();
+
     UNREFERENCED_PARAMETER(hPrevInstance);
     UNREFERENCED_PARAMETER(lpCmdLine);
 
@@ -137,6 +139,19 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
       return FALSE;
    }
 
+   MONITORINFO monitor = {};
+   monitor.cbSize = sizeof(monitor);
+   if (!GetMonitorInfo(MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST), &monitor))
+   {
+       return FALSE;
+   }
+
+   RECT rect = monitor.rcMonitor;
+   if (!SetWindowPos(hWnd, nullptr, rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top, SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED))
+   {
+       return FALSE;
+   }
+
    app = new Application(__argc, __wargv, hWnd);
 
    if(!app->init())
@@ -145,14 +160,6 @@ BOOL InitInstance(HINSTANCE hInstance, int nCmdShow)
 
        return FALSE;
    }
-
-   // Set the window to be the size of the monitor
-   MONITORINFO monitor = {};
-   monitor.cbSize = sizeof(monitor);
-   GetMonitorInfo(MonitorFromWindow(hWnd, MONITOR_DEFAULTTONEAREST), &monitor);
-   RECT rect = monitor.rcMonitor;
-   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.left + rect.right), static_cast<int>(rect.top + rect.bottom), SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
-   SetWindowPos(hWnd, nullptr, static_cast<int>(rect.left), static_cast<int>(rect.top), static_cast<int>(rect.left + rect.right), static_cast<int>(rect.top + rect.bottom), 0);
 
    ShowWindow(hWnd, nCmdShow);
    UpdateWindow(hWnd);
@@ -222,6 +229,9 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam)
         PostQuitMessage(0);
         break;
     case WM_SIZE:
+        if (!app)
+            return DefWindowProc(hWnd, message, wParam, lParam);
+
         if (wParam == SIZE_MINIMIZED) {
             app->setPaused(true);
         }
