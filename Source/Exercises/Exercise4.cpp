@@ -7,6 +7,7 @@
 #include "ModuleShaderDescriptors.h"
 #include <ImGuiPass.h>
 #include <ReadData.h>
+#include "ModuleCamera.h"
 
 bool Exercise4::init() {
 	bool ok = createVertexBuffer();
@@ -138,6 +139,22 @@ bool Exercise4::createVertexBuffer() {
 		{ Vector3(1.0f, -1.0f, 0.0f),	Vector2(1.2f, 1.2f) }
 	};
 
+	Vector3 center = Vector3::Zero;
+	for (const Vertex& v : vertices)
+	{
+		center += v.position;
+	}
+	center /= float(std::size(vertices));
+
+	float maxRadius = 0.0f;
+	for (const Vertex& v : vertices)
+	{
+		float dist = (v.position - center).Length();
+		maxRadius = (std::max)(maxRadius, dist);
+	}
+
+	app->getCamera()->setFocus(center, maxRadius);
+
 	vertexBuffer = app->getResources()->createDefaultBuffer(vertices, sizeof(vertices), "Exercise4");
 
 	if (vertexBuffer)
@@ -211,12 +228,11 @@ bool Exercise4::createPSO() {
 
 void Exercise4::createMatrix() {
 	ModuleD3D12* d3d12 = app->getD3D12();
-	float width = d3d12->getWindowWidth();
-	float height = d3d12->getWindowHeight();
+	float width = float(d3d12->getWindowWidth());
+	float height = float(d3d12->getWindowHeight());
 
 	model = Matrix::Identity;
-	view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
-	float aspect = float(width) / float(height);
-	float fov = XM_PIDIV4; // PI/4
-	proj = Matrix::CreatePerspectiveFieldOfView(fov, aspect, 0.1f, 1000.0f);
+	float aspect = width / height;
+	view = app->getCamera()->getViewMatrix();
+	proj = app->getCamera()->getPerspectiveProj(aspect);
 }
