@@ -11,6 +11,7 @@ class ModuleD3D12;
 class ModuleResources;
 class ModuleSamplers;
 class ModuleShaderDescriptors;
+class ModuleCamera;
 
 class Application
 {
@@ -28,7 +29,7 @@ public:
     ModuleResources*            getResources() { return resources; }
     ModuleSamplers*             getSamplers() { return samplers; }
     ModuleShaderDescriptors*    getShaderDescriptors() { return shaderDescriptors; }
-
+	ModuleCamera*               getCamera() { return camera; }
     
     float                       getFPS() const { return 1000.0f * float(MAX_FPS_TICKS) / tickSum; }
     float                       getAvgElapsedMs() const { return tickSum / float(MAX_FPS_TICKS); }
@@ -48,6 +49,7 @@ private:
     ModuleResources* resources = nullptr;
     ModuleSamplers* samplers = nullptr;
     ModuleShaderDescriptors* shaderDescriptors = nullptr;
+	ModuleCamera* camera = nullptr;
 
     uint64_t  lastMilis = 0;
     TickList  tickList;

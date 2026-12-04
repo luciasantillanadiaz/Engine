@@ -9,6 +9,7 @@
 #include "ModuleSamplers.h"
 #include "ModuleD3D12.h"
 #include "ModuleShaderDescriptors.h"
+#include "ModuleCamera.h"
 
 Application::Application(int argc, wchar_t** argv, void* hWnd)
 {
@@ -18,6 +19,7 @@ Application::Application(int argc, wchar_t** argv, void* hWnd)
     modules.push_back(resources = new ModuleResources());
     modules.push_back(samplers = new ModuleSamplers());
     modules.push_back(shaderDescriptors = new ModuleShaderDescriptors());
+	modules.push_back(camera = new ModuleCamera());
     modules.push_back(new Exercise1());
     modules.push_back(new Exercise2());
     modules.push_back(new Exercise3());
