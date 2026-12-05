@@ -107,7 +107,48 @@ ComPtr<ID3D12Resource> ModuleResources::createTextureFromFile(const std::filesys
 
     if (ok)
     {
-        return createTextureFromImage(image, path.string().c_str());
+        ScratchImage decompressedImage;
+        ScratchImage mipmappedImage;
+        const ScratchImage* imageToUpload = &image;
+        const TexMetadata& metadata = image.GetMetadata();
+
+        if (metadata.dimension == TEX_DIMENSION_TEXTURE2D && metadata.mipLevels == 1
+            && (metadata.width > 1 || metadata.height > 1))
+        {
+            if (IsCompressed(metadata.format))
+            {
+                DXGI_FORMAT decompressedFormat = IsSRGB(metadata.format)
+                    ? DXGI_FORMAT_R8G8B8A8_UNORM_SRGB
+                    : DXGI_FORMAT_R8G8B8A8_UNORM;
+                if (metadata.format == DXGI_FORMAT_BC6H_UF16 || metadata.format == DXGI_FORMAT_BC6H_SF16)
+                    decompressedFormat = DXGI_FORMAT_R16G16B16A16_FLOAT;
+
+                HRESULT hr = Decompress(image.GetImages(), image.GetImageCount(), metadata, decompressedFormat, decompressedImage);
+                if (FAILED(hr))
+                {
+                    OutputDebugStringW((L"Failed to decompress texture for mipmap generation: " + path.wstring() + L"\n").c_str());
+                    return nullptr;
+                }
+                imageToUpload = &decompressedImage;
+            }
+
+            const TexMetadata& sourceMetadata = imageToUpload->GetMetadata();
+            HRESULT hr = GenerateMipMaps(
+                imageToUpload->GetImages(),
+                imageToUpload->GetImageCount(),
+                sourceMetadata,
+                TEX_FILTER_DEFAULT,
+                0,
+                mipmappedImage);
+            if (FAILED(hr))
+            {
+                OutputDebugStringW((L"Failed to generate texture mipmaps: " + path.wstring() + L"\n").c_str());
+                return nullptr;
+            }
+            imageToUpload = &mipmappedImage;
+        }
+
+        return createTextureFromImage(*imageToUpload, path.string().c_str());
     }
 
     return nullptr;
