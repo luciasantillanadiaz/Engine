@@ -36,19 +36,25 @@ bool ModuleD3D12::init() {
 		currentBackBufferIdx = swapChain->GetCurrentBackBufferIndex();
 	}
 
-	imguiPass = new ImGuiPass(device.Get(), hWnd, {}, {});
+	if (ok)
+		imguiPass = new ImGuiPass(device.Get(), hWnd, {}, {});
 
 	return ok;
 }
 
 bool ModuleD3D12::cleanUp() {
-	if (drawEvent) CloseHandle(drawEvent);
-	drawEvent = NULL;
+	flush();
 
 	if (imguiPass)
 	{
 		delete imguiPass;
 		imguiPass = nullptr;
+	}
+
+	if (drawEvent)
+	{
+		CloseHandle(drawEvent);
+		drawEvent = NULL;
 	}
 
 	return true;
@@ -93,10 +99,26 @@ UINT ModuleD3D12::signalDrawQueue()
 
 /* Wait until GPU is done */
 void ModuleD3D12::flush() {
-	drawCommandQueue->Signal(drawFence.Get(), ++drawFenceCounter);
+	if (!drawCommandQueue || !drawFence || !drawEvent)
+		return;
 
-	drawFence->SetEventOnCompletion(drawFenceCounter, drawEvent);
-	WaitForSingleObject(drawEvent, INFINITE);
+	const UINT64 fenceValue = ++drawFenceCounter;
+	HRESULT hr = drawCommandQueue->Signal(drawFence.Get(), fenceValue);
+	if (FAILED(hr))
+	{
+		OutputDebugStringW(L"Failed to signal the D3D12 queue during shutdown.\n");
+		return;
+	}
+
+	hr = drawFence->SetEventOnCompletion(fenceValue, drawEvent);
+	if (FAILED(hr))
+	{
+		OutputDebugStringW(L"Failed to wait for the D3D12 queue during shutdown.\n");
+		return;
+	}
+
+	if (WaitForSingleObject(drawEvent, INFINITE) != WAIT_OBJECT_0)
+		OutputDebugStringW(L"Waiting for the D3D12 queue failed.\n");
 }
 
 bool ModuleD3D12::resizeBuffers()
@@ -157,7 +179,6 @@ bool ModuleD3D12::setupInfoQueue() {
 	if (ok) {
 		infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_CORRUPTION, TRUE);
 		infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_ERROR, TRUE);
-		infoQueue->SetBreakOnSeverity(D3D12_MESSAGE_SEVERITY_WARNING, TRUE);
 	}
 
 	return ok;

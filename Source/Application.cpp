@@ -82,6 +82,9 @@ bool Application::cleanUp()
 {
 	bool ret = true;
 
+	if (d3d12)
+		d3d12->flush();
+
 	for(auto it = modules.rbegin(); it != modules.rend() && ret; ++it)
 		ret = (*it)->cleanUp();
 

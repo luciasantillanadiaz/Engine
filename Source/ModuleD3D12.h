@@ -38,7 +38,7 @@ private:
 	unsigned                            windowWidth = 0;
 	unsigned                            windowHeight = 0;
 
-	ImGuiPass* imguiPass;
+	ImGuiPass*							imguiPass = nullptr;
 
 public:
 	ModuleD3D12(HWND hWnd);
