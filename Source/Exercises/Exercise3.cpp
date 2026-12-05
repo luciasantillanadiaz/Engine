@@ -158,8 +158,8 @@ bool Exercise3::createPSO() {
 
 void Exercise3::createMatrix() {
 	ModuleD3D12* d3d12 = app->getD3D12();
-	float width = d3d12->getWindowWidth();
-	float height = d3d12->getWindowHeight();
+	float width = (float)d3d12->getWindowWidth();
+	float height = (float)d3d12->getWindowHeight();
 
 	model = Matrix::Identity;
 	view = Matrix::CreateLookAt(Vector3(0.0f, 10.0f, 10.0f), Vector3::Zero, Vector3::Up);
