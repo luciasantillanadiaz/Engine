@@ -16,8 +16,9 @@ bool Exercise3::init() {
 		debugDrawPass = std::make_unique<DebugDrawPass>(d3d12->getDevice(), d3d12->getDrawCommandQueue());
 	}	
 
-	createMatrix();
-	return true;
+	if (ok)
+		createMatrix();
+	return ok;
 }
 
 void Exercise3::render() {
