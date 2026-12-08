@@ -12,9 +12,7 @@ ModuleCamera::~ModuleCamera()
 {
 	if (relativeMouseMode)
 	{
-		Mouse& mouse = Mouse::Get();
-		mouse.SetMode(Mouse::MODE_ABSOLUTE);
-		mouse.SetVisible(true);
+		Mouse::Get().SetMode(Mouse::MODE_ABSOLUTE);
 	}
 }
 
@@ -75,7 +73,6 @@ void ModuleCamera::preRender()
 	if (rightDown != relativeMouseMode)
 	{
 		mouse.SetMode(rightDown ? Mouse::MODE_RELATIVE : Mouse::MODE_ABSOLUTE);
-		mouse.SetVisible(!rightDown);
 		relativeMouseMode = rightDown;
 	}
 
